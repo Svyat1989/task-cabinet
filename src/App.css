@@ -1,0 +1,60 @@
+body {
+  font-family: 'Roboto', sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  transition: background-color 0.3s ease, color 0.3s ease;
+  margin: 0;
+  padding: 0;
+}
+
+.app {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+h1 {
+  color: var(--header-color);
+  margin-bottom: 10px;
+}
+/* === МОБИЛЬНАЯ АДАПТАЦИЯ === */
+@media (max-width: 768px) {
+  .app {
+    padding: 10px;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+  }
+
+  /* Поле поиска на всю ширину */
+  header > div[style*="max-width"] {
+    max-width: 100% !important;
+    margin-bottom: 15px !important;
+  }
+
+  /* Кнопки в столбик на маленьких экранах */
+  header > div[style*="gap"] {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  .modern-btn {
+    width: 100%;
+    padding: 14px 20px;
+    font-size: 1rem;
+  }
+
+  /* Колонки занимают всю ширину и идут друг под другом */
+  .column {
+    min-width: 100% !important;
+    margin-bottom: 20px;
+  }
+
+  /* Убираем лишние отступы у карточек на мобильном */
+  .task-card {
+    padding: 10px;
+  }
+}

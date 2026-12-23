@@ -1,0 +1,94 @@
+.task-card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  padding: 12px;
+  cursor: grab;
+  transition: transform 0.2s, box-shadow 0.2s, background-color 0.3s, border-color 0.3s;
+}
+
+.task-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  border-color: #ccc;
+}
+
+.task-card:active {
+  cursor: grabbing;
+}
+
+.task-card__title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--text-color);
+}
+
+.task-card__desc {
+  font-size: 0.85rem;
+  color: var(--count-color);
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* Стили для режима редактирования */
+.task-card--editing {
+  border-color: #007bff;
+  background-color: #f8f9fa;
+}
+
+.task-card__input,
+.task-card__textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+  box-sizing: border-box;
+}
+
+.task-card__textarea {
+  min-height: 60px;
+  resize: vertical;
+}
+
+.task-card__btn-save {
+  padding: 6px 12px;
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.task-card__btn-cancel {
+  padding: 6px 12px;
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.task-card__icon-btn {
+  background: none;
+  border: none;
+  color: #999;
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 2px 6px;
+  line-height: 1;
+  transition: color 0.2s;
+}
+
+.task-card__icon-btn:hover {
+  color: #333;
+}
+
+.task-card__icon-btn--delete:hover {
+  color: #dc3545;
+}
