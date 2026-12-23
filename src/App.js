@@ -140,7 +140,7 @@ function App() {
   return (
     <div className="app">
       <header style={{ textAlign: 'center', marginBottom: '30px' }}>
-        <h1>TaskCabinet</h1>
+        <h1>Shelf Kanban</h1>
         
         {/* Поле поиска */}
         <div style={{ position: 'relative', maxWidth: '400px', margin: '0 auto 20px' }}>
