@@ -1,233 +1,131 @@
-import { useState, useEffect } from 'react';
-import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
-import Column from './components/Column';
-import TaskCard from './components/TaskCard';
-import AddTaskForm from './components/AddTaskForm';
+import React, { useState, useEffect } from 'react';
+import { Search, Plus, Moon, Sun, X, MoreVertical, ArrowLeft, ArrowRight } from 'lucide-react';
 import './App.css';
-import './theme.css';
-import './modern-ui.css';
 
-const initialData = {
-  tasks: {
-    'task-1': { id: 'task-1', title: 'Разработать структуру мебели', desc: 'Продумать корпус мультишкафа' },
-    'task-2': { id: 'task-2', title: 'Изучить React Hooks', desc: 'useState и useEffect' },
-    'task-3': { id: 'task-3', title: 'Верстка колонок', desc: 'Flexbox и адаптивность' },
-    'task-4': { id: 'task-4', title: 'Настройка проекта', desc: 'Create React App + VS Code' },
-  },
-  columns: {
-    'col-todo': { id: 'col-todo', title: 'Нужно сделать', taskIds: ['task-1', 'task-2'] },
-    'col-inprogress': { id: 'col-inprogress', title: 'В процессе', taskIds: ['task-3'] },
-    'col-done': { id: 'col-done', title: 'Готово', taskIds: ['task-4'] },
-  },
-  columnOrder: ['col-todo', 'col-inprogress', 'col-done'],
+const AddTaskModal = ({ isOpen, onClose, onAdd }) => {
+  const [title, setTitle] = useState('');
+  const [desc, setDesc] = useState('');
+  if (!isOpen) return null;
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (title.trim()) { onAdd({ title, desc }); setTitle(''); setDesc(''); onClose(); }
+  };
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <h3>Новая задача</h3>
+          <button onClick={onClose} className="close-btn"><X size={20} /></button>
+        </div>
+        <form onSubmit={handleSubmit}>
+          <input type="text" placeholder="Название задачи" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
+          <textarea placeholder="Описание (необязательно)" value={desc} onChange={(e) => setDesc(e.target.value)} rows={3} />
+          <button type="submit" className="btn-primary">Положить на полку</button>
+        </form>
+      </div>
+    </div>
+  );
 };
 
 function App() {
-  const [data, setData] = useState(() => {
-    const saved = localStorage.getItem('kanban-data');
-    return saved ? JSON.parse(saved) : initialData;
+  const [tasks, setTasks] = useState(() => {
+    const saved = localStorage.getItem('shelf-kanban-tasks');
+    return saved ? JSON.parse(saved) : [
+      { id: 1, title: 'Разработать структуру мебели', desc: 'Продумать корпус мультишкафа', status: 'todo' },
+      { id: 2, title: 'Изучить React Hooks', desc: 'useState и useEffect', status: 'todo' },
+      { id: 3, title: 'Верстка колонок', desc: 'Flexbox и адаптивность', status: 'in-progress' }
+    ];
   });
+  const [isDark, setIsDark] = useState(true);
+  const [search, setSearch] = useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    return localStorage.getItem('kanban-theme') === 'dark';
-  });
+  useEffect(() => { localStorage.setItem('shelf-kanban-tasks', JSON.stringify(tasks)); }, [tasks]);
 
-  // Состояние поиска
-  const [searchQuery, setSearchQuery] = useState('');
-
-  useEffect(() => {
-    localStorage.setItem('kanban-data', JSON.stringify(data));
-  }, [data]);
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', isDarkMode ? 'dark' : 'light');
-    localStorage.setItem('kanban-theme', isDarkMode ? 'dark' : 'light');
-  }, [isDarkMode]);
-
-  const addTask = (title, desc) => {
-    const newTaskId = `task-${Date.now()}`;
-    const newTask = { id: newTaskId, title, desc };
-    
-    const firstColId = data.columnOrder[0];
-    const updatedFirstCol = {
-      ...data.columns[firstColId],
-      taskIds: [...data.columns[firstColId].taskIds, newTaskId],
-    };
-    
-    setData({
-      ...data,
-      tasks: { ...data.tasks, [newTaskId]: newTask },
-      columns: { ...data.columns, [firstColId]: updatedFirstCol },
-    });
+  const addTask = (t) => setTasks([{ ...t, id: Date.now(), status: 'todo' }, ...tasks]);
+  const deleteTask = (id) => setTasks(tasks.filter(t => t.id !== id));
+  const moveTask = (id, dir) => {
+    const s = ['todo', 'in-progress', 'done'];
+    setTasks(tasks.map(t => {
+      if (t.id !== id) return t;
+      const i = s.indexOf(t.status);
+      const n = dir === 'next' ? Math.min(i + 1, 2) : Math.max(i - 1, 0);
+      return { ...t, status: s[n] };
+    }));
   };
+  const resetBoard = () => { if (window.confirm('Выдвинуть все ящики и очистить шкаф?')) setTasks([]); };
 
-  const deleteTask = (taskId) => {
-    const newTasks = { ...data.tasks };
-    delete newTasks[taskId];
-
-    const newColumns = { ...data.columns };
-    Object.keys(newColumns).forEach(colId => {
-      newColumns[colId] = {
-        ...newColumns[colId],
-        taskIds: newColumns[colId].taskIds.filter(id => id !== taskId)
-      };
-    });
-
-    setData({ ...data, tasks: newTasks, columns: newColumns });
-  };
-
-  const editTask = (taskId, newTitle, newDesc) => {
-    const updatedTask = {
-      ...data.tasks[taskId],
-      title: newTitle,
-      desc: newDesc,
-    };
-
-    setData({
-      ...data,
-      tasks: { ...data.tasks, [taskId]: updatedTask },
-    });
-  };
-
-  const resetBoard = () => {
-    if (window.confirm('Вы уверены? Все текущие задачи будут удалены.')) {
-      setData(initialData);
-      localStorage.removeItem('kanban-data');
-    }
-  };
-
-  const onDragEnd = (result) => {
-    const { destination, source, draggableId } = result;
-    if (!destination) return;
-    if (destination.droppableId === source.droppableId && destination.index === source.index) return;
-
-    const startCol = data.columns[source.droppableId];
-    const finishCol = data.columns[destination.droppableId];
-
-    if (startCol === finishCol) {
-      const newTaskIds = Array.from(startCol.taskIds);
-      newTaskIds.splice(source.index, 1);
-      newTaskIds.splice(destination.index, 0, draggableId);
-      
-      setData({ 
-        ...data, 
-        columns: { 
-          ...data.columns, 
-          [startCol.id]: { ...startCol, taskIds: newTaskIds } 
-        } 
-      });
-      return;
-    }
-
-    const startTaskIds = Array.from(startCol.taskIds);
-    startTaskIds.splice(source.index, 1);
-    const newStartCol = { ...startCol, taskIds: startTaskIds };
-
-    const finishTaskIds = Array.from(finishCol.taskIds);
-    finishTaskIds.splice(destination.index, 0, draggableId);
-    const newFinishCol = { ...finishCol, taskIds: finishTaskIds };
-
-    setData({
-      ...data,
-      columns: { 
-        ...data.columns, 
-        [newStartCol.id]: newStartCol, 
-        [newFinishCol.id]: newFinishCol 
-      },
-    });
-  };
+  const filtered = tasks.filter(t => t.title.toLowerCase().includes(search.toLowerCase()) || t.desc.toLowerCase().includes(search.toLowerCase()));
+  const columns = [
+    { id: 'todo', title: 'Нужно сделать' },
+    { id: 'in-progress', title: 'В процессе' },
+    { id: 'done', title: 'Готово' }
+  ];
 
   return (
-    <div className="app">
-      <header style={{ textAlign: 'center', marginBottom: '30px' }}>
-        <h1>Shelf Kanban</h1>
-        
-        {/* Поле поиска */}
-        <div style={{ position: 'relative', maxWidth: '400px', margin: '0 auto 20px' }}>
-          <input
-            type="text"
-            placeholder="🔍 Поиск задач..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="modern-search-input"
-          />
-          {searchQuery && (
-            <button 
-              onClick={() => setSearchQuery('')}
-              className="modern-search-clear"
-            >
-              ✕
+    <div className={`app ${isDark ? 'dark' : 'light'}`}>
+      <div className="shelf-room">
+        <header className="app-header">
+          <div className="header-top">
+            <div className="brand">
+              <div className="pixel-sticker" aria-hidden="true"></div>
+              <h1>Shelf Kanban</h1>
+            </div>
+            <div className="header-actions">
+              <button onClick={() => setIsDark(!isDark)} className="icon-btn" title="Тема">
+                {isDark ? <Sun size={20} /> : <Moon size={20} />}
+              </button>
+              <div className="dropdown">
+                <button className="icon-btn" title="Меню"><MoreVertical size={20} /></button>
+                <div className="dropdown-content">
+                  <button onClick={resetBoard} className="danger-text">Очистить шкаф</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="search-bar">
+            <div className="search-input-wrapper">
+              <Search size={18} className="search-icon" />
+              <input type="text" placeholder="Найти в ящиках..." value={search} onChange={(e) => setSearch(e.target.value)} />
+            </div>
+            <button className="btn-add" onClick={() => setIsModalOpen(true)}>
+              <Plus size={20} /> <span>Задача</span>
             </button>
-          )}
-        </div>
+          </div>
+        </header>
 
-        <AddTaskForm onAdd={addTask} />
-        
-        <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'center', gap: '15px', flexWrap: 'wrap' }}>
-          <button onClick={resetBoard} className="modern-btn modern-btn--danger">
-            🗑️ Сбросить доску
-          </button>
-          <button onClick={() => setIsDarkMode(!isDarkMode)} className="modern-btn modern-btn--theme">
-            {isDarkMode ? '☀️ Светлая тема' : '🌙 Тёмная тема'}
-          </button>
-        </div>
-      </header>
-      
-      <DragDropContext onDragEnd={onDragEnd}>
-        <div style={{ 
-          display: 'flex', 
-          gap: '20px', 
-          flexWrap: 'wrap', 
-          justifyContent: 'center', 
-          alignItems: 'flex-start' 
-        }}>
-          {data.columnOrder.map((colId) => {
-            const column = data.columns[colId];
-            
-            // Фильтрация задач по поисковому запросу
-            const tasks = column.taskIds
-              .map(taskId => data.tasks[taskId])
-              .filter(task => 
-                task.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                (task.desc && task.desc.toLowerCase().includes(searchQuery.toLowerCase()))
-              );
-
-            return (
-              <Droppable key={column.id} droppableId={column.id}>
-                {(provided) => (
-                  <div 
-                    ref={provided.innerRef} 
-                    {...provided.droppableProps} 
-                    style={{ display: 'flex', flexDirection: 'column', width: '100%' }}
-                  >
-                    <Column title={column.title} count={tasks.length}>
-                      {tasks.map((task, index) => (
-                        <Draggable key={task.id} draggableId={task.id} index={index}>
-                          {(provided) => (
-                            <div 
-                              ref={provided.innerRef} 
-                              {...provided.draggableProps} 
-                              {...provided.dragHandleProps}
-                            >
-                              <TaskCard 
-                                title={task.title} 
-                                description={task.desc} 
-                                onDelete={() => deleteTask(task.id)}
-                                onEdit={(newTitle, newDesc) => editTask(task.id, newTitle, newDesc)}
-                              />
-                            </div>
-                          )}
-                        </Draggable>
-                      ))}
-                      {provided.placeholder}
-                    </Column>
-                  </div>
+        <main className="board">
+          {columns.map(col => (
+            <section key={col.id} className="shelf-unit">
+              <div className="column-header">
+                <span className="label">{col.title}</span>
+                <span className="count">{filtered.filter(t => t.status === col.id).length}</span>
+              </div>
+              <div className="task-list">
+                {filtered.filter(t => t.status === col.id).map(task => (
+                  <article key={task.id} className="drawer">
+                    <div className="drawer-handle" aria-hidden="true"></div>
+                    <div className="task-content">
+                      <h4>{task.title}</h4>
+                      {task.desc && <p>{task.desc}</p>}
+                    </div>
+                    <div className="task-actions">
+                      <button onClick={() => moveTask(task.id, 'prev')} disabled={task.status === 'todo'} className="move-btn" title="Назад"><ArrowLeft size={16} /></button>
+                      <button onClick={() => moveTask(task.id, 'next')} disabled={task.status === 'done'} className="move-btn" title="Вперёд"><ArrowRight size={16} /></button>
+                      <button onClick={() => deleteTask(task.id)} className="delete-btn" title="Убрать"><X size={16} /></button>
+                    </div>
+                  </article>
+                ))}
+                {filtered.filter(t => t.status === col.id).length === 0 && (
+                  <div className="empty-shelf">пустая полка</div>
                 )}
-              </Droppable>
-            );
-          })}
-        </div>
-      </DragDropContext>
+              </div>
+            </section>
+          ))}
+        </main>
+      </div>
+
+      <AddTaskModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onAdd={addTask} />
     </div>
   );
 }

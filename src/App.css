@@ -1,60 +1,156 @@
-body {
-  font-family: 'Roboto', sans-serif;
-  background-color: var(--bg-color);
-  color: var(--text-color);
-  transition: background-color 0.3s ease, color 0.3s ease;
-  margin: 0;
-  padding: 0;
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Roboto:wght@400;500&display=swap');
+
+:root {
+  --wall1: #0b1220; --wall2: #0f172a;
+  --wood1: #a0703c; --wood2: #7a4f28; --wood-edge: #5b3a1a;
+  --metal1: #e8e8e8; --metal2: #9aa0a6;
+  --text: #f8fafc; --muted: #94a3b8;
+  --accent: #3b82f6; --danger: #ef4444; --cream: #fec;
+  --label-bg: #f0dcc0; --label-text: #5b3a1a;
+}
+.app.light {
+  --wall1: #eef2f7; --wall2: #dde5ef;
+  --wood1: #c89b6a; --wood2: #a0703c; --wood-edge: #8b5a2b;
+  --text: #1a1a1a; --muted: #64748b;
+  --label-bg: #fff7e6; --label-text: #5b3a1a;
 }
 
-.app {
-  padding: 20px;
-  max-width: 1200px;
-  margin: 0 auto;
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Roboto', system-ui, sans-serif; }
+
+.shelf-room {
+  min-height: 100vh;
+  padding: 24px 20px 60px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 44px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.04) 0 1px, transparent 1px 44px),
+    linear-gradient(180deg, var(--wall1), var(--wall2));
+  transition: background .4s;
+}
+.app-header { max-width: 1100px; margin: 0 auto 28px; }
+
+.header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.brand { display: flex; align-items: center; gap: 14px; }
+
+/* Pixel-art стикер с галочкой — чистый CSS box-shadow */
+.pixel-sticker {
+  width: 24px; height: 24px; border-radius: 3px; position: relative;
+  background: var(--label-bg);
+  box-shadow: 0 2px 0 rgba(0,0,0,0.3), inset 0 0 0 1px rgba(0,0,0,0.1);
+}
+.pixel-sticker::after {
+  content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 3px; background: transparent;
+  box-shadow:
+    0 6px 0 #10b981, 3px 9px 0 #10b981, 6px 12px 0 #10b981,
+    9px 9px 0 #10b981, 12px 6px 0 #10b981, 15px 3px 0 #10b981, 18px 0 0 #10b981;
 }
 
 h1 {
-  color: var(--header-color);
-  margin-bottom: 10px;
+  font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 26px; letter-spacing: 0.5px;
+  color: var(--text);
+  text-shadow: 1px 1px 0 var(--wood-edge), -1px -1px 0 var(--wood-edge), 1px -1px 0 var(--wood-edge), -1px 1px 0 var(--wood-edge), 3px 3px 0 rgba(0,0,0,0.35);
 }
-/* === МОБИЛЬНАЯ АДАПТАЦИЯ === */
+
+.header-actions { display: flex; gap: 8px; position: relative; }
+.icon-btn { background: none; border: none; color: var(--muted); cursor: pointer; padding: 8px; border-radius: 8px; transition: .2s; }
+.icon-btn:hover { background: var(--cream); color: #1a1a1a; }
+
+.dropdown-content {
+  position: absolute; right: 0; top: 110%; background: var(--label-bg); border-radius: 8px; padding: 6px;
+  min-width: 160px; display: none; z-index: 20; box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+}
+.dropdown:hover .dropdown-content { display: block; }
+.danger-text { width: 100%; text-align: left; background: none; border: none; color: var(--danger); padding: 8px 10px; cursor: pointer; border-radius: 6px; font-family: 'Roboto'; }
+.danger-text:hover { background: rgba(239,68,68,0.12); }
+
+.search-bar { display: flex; gap: 10px; align-items: center; }
+.search-input-wrapper { flex: 1; position: relative; }
+.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+input, textarea {
+  width: 100%; background: rgba(0,0,0,0.25); border: 1px solid var(--wood-edge); color: var(--text);
+  padding: 11px 12px 11px 36px; border-radius: 8px; font-size: 14px; outline: none; transition: .2s; font-family: 'Roboto';
+}
+.app.light input, .app.light textarea { background: rgba(255,255,255,0.7); }
+input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,130,246,0.25); }
+textarea { padding-left: 12px; resize: vertical; }
+
+.btn-add {
+  background: var(--accent); color: #fff; border: none; padding: 11px 16px; border-radius: 8px; cursor: pointer;
+  display: flex; align-items: center; gap: 6px; font-weight: 500; white-space: nowrap; transition: .2s; font-family: 'Roboto';
+}
+.btn-add:hover { background: var(--cream); color: #1a1a1a; }
+.btn-add span { display: none; }
+@media (min-width: 600px) { .btn-add span { display: inline; } }
+
+/* Доска = ряд секций шкафа */
+.board { display: flex; gap: 22px; max-width: 1100px; margin: 0 auto; align-items: flex-start; overflow-x: auto; }
+.shelf-unit {
+  flex: 1; min-width: 280px; border-radius: 14px; padding: 14px;
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.06) 0 2px, transparent 2px 7px),
+    linear-gradient(180deg, var(--wood1), var(--wood2));
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), inset 0 -3px 0 rgba(0,0,0,0.25), 0 10px 24px rgba(0,0,0,0.4);
+}
+
+.column-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.label {
+  font-family: 'Montserrat'; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;
+  background: var(--label-bg); color: var(--label-text); padding: 4px 10px; border-radius: 5px;
+  box-shadow: 0 2px 0 rgba(0,0,0,0.25);
+}
+.count { background: rgba(0,0,0,0.3); color: #fff; padding: 2px 9px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+
+.task-list { display: flex; flex-direction: column; gap: 10px; }
+
+/* Ящик */
+.drawer {
+  position: relative; border-radius: 8px; padding: 16px 12px 10px;
+  background: linear-gradient(180deg, var(--d-top), var(--d-bot));
+  box-shadow: 0 4px 0 var(--d-edge), 0 6px 12px rgba(0,0,0,0.3);
+  transition: transform .16s ease, box-shadow .16s ease;
+  animation: drawerIn .3s ease both;
+}
+.drawer:hover { transform: translateX(5px); box-shadow: 0 4px 0 var(--d-edge), 8px 10px 20px rgba(0,0,0,0.45); }
+@keyframes drawerIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* Чередование цветов ящиков как на аватаре */
+.task-list .drawer:nth-child(3n+1) { --d-top:#7aa6d8; --d-bot:#5b8bc4; --d-edge:#3f6ea6; --d-text:#fff; }
+.task-list .drawer:nth-child(3n+2) { --d-top:#9cbfa0; --d-bot:#7fa884; --d-edge:#5f8a66; --d-text:#10241a; }
+.task-list .drawer:nth-child(3n+3) { --d-top:#f0dcc0; --d-bot:#dcc2a0; --d-edge:#b89a72; --d-text:#4a3520; }
+
+/* Ручка ящика */
+.drawer-handle {
+  position: absolute; top: 6px; left: 50%; transform: translateX(-50%); width: 44px; height: 7px; border-radius: 4px;
+  background: linear-gradient(180deg, var(--metal1), var(--metal2));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 1px 2px rgba(0,0,0,0.4);
+}
+
+.task-content h4 { font-family: 'Montserrat'; font-weight: 700; font-size: 14px; color: var(--d-text); margin-bottom: 4px; }
+.task-content p { font-size: 12px; color: var(--d-text); opacity: 0.8; line-height: 1.45; }
+
+.task-actions { display: flex; justify-content: flex-end; gap: 4px; margin-top: 10px; opacity: 0.55; transition: .2s; }
+.drawer:hover .task-actions { opacity: 1; }
+.move-btn, .delete-btn { background: rgba(0,0,0,0.18); border: none; color: var(--d-text); cursor: pointer; padding: 5px; border-radius: 5px; transition: .15s; }
+.move-btn:hover { background: rgba(0,0,0,0.35); }
+.delete-btn:hover { background: var(--danger); color: #fff; }
+.move-btn:disabled { opacity: 0.2; cursor: not-allowed; }
+
+.empty-shelf { text-align: center; color: var(--label-text); opacity: 0.5; font-size: 13px; padding: 18px 0; font-style: italic; }
+
+/* Модалка */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+.modal-content { background: var(--wood2); border-radius: 14px; padding: 24px; width: 100%; max-width: 400px; box-shadow: 0 16px 40px rgba(0,0,0,0.5); border: 1px solid var(--wood-edge); }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.modal-header h3 { font-family: 'Montserrat'; color: var(--text); }
+.close-btn { background: none; border: none; color: var(--muted); cursor: pointer; }
+.close-btn:hover { color: var(--cream); }
+.modal-content input, .modal-content textarea { margin-bottom: 12px; padding-left: 12px; }
+.btn-primary { width: 100%; background: var(--accent); color: #fff; border: none; padding: 11px; border-radius: 8px; cursor: pointer; font-weight: 500; font-family: 'Roboto'; transition: .2s; }
+.btn-primary:hover { background: var(--cream); color: #1a1a1a; }
+
 @media (max-width: 768px) {
-  .app {
-    padding: 10px;
-  }
-
-  h1 {
-    font-size: 1.5rem;
-    margin-bottom: 15px;
-  }
-
-  /* Поле поиска на всю ширину */
-  header > div[style*="max-width"] {
-    max-width: 100% !important;
-    margin-bottom: 15px !important;
-  }
-
-  /* Кнопки в столбик на маленьких экранах */
-  header > div[style*="gap"] {
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 10px !important;
-  }
-
-  .modern-btn {
-    width: 100%;
-    padding: 14px 20px;
-    font-size: 1rem;
-  }
-
-  /* Колонки занимают всю ширину и идут друг под другом */
-  .column {
-    min-width: 100% !important;
-    margin-bottom: 20px;
-  }
-
-  /* Убираем лишние отступы у карточек на мобильном */
-  .task-card {
-    padding: 10px;
-  }
+  .board { flex-direction: column; }
+  .shelf-unit { min-width: 100%; }
+  .task-actions { opacity: 1; }
+  .drawer:hover { transform: none; }
 }
